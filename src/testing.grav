@@ -13,9 +13,9 @@
 // what came back, so the test fails with it.
 import "std"
 import "std/net"
-import "apogee-http"
-import "apogee-routing"
-import "apogee-container"
+import { Request, Response } from "apogee-http"
+import { HttpKernel, Router } from "apogee-routing"
+import { Container } from "apogee-container"
 
 namespace apogee {
 
@@ -111,7 +111,7 @@ namespace apogee {
             http.headers.set("Host", self.host);
             http.headers.addAll(self.headers);
             if (extra != null) { for (i in 0..extra.size()) { http.headers.set(extra.nameAt(i), extra.valueAt(i)); } }
-            if (self.jar.size() > 0) {
+            if (!self.jar.isEmpty()) {
                 let parts = new Array<string>();
                 for ((k, v) in self.jar) { parts.push(k + "=" + v); }
                 http.headers.set("Cookie", Str.join(parts, "; "));
@@ -304,7 +304,7 @@ namespace apogee {
             if (self.status != 422) { return self; }
             let errors = JsonText.at(self.json(), "errors");
             if (errors == null) { return self; }
-            if (fields.size() == 0 && errors.size() > 0) { self.fail("expected no validation errors; errors: " + errors.toJson()); }
+            if (fields.isEmpty() && errors.size() > 0) { self.fail("expected no validation errors; errors: " + errors.toJson()); }
             for (f in fields) {
                 if (errors.has(f)) { self.fail("expected no validation error for '${f}'; errors: " + errors.toJson()); }
             }
