@@ -51,7 +51,7 @@ body), so the test fails with it.
 
 Each package that talks to the outside world has its own fake for tests:
 `events.fake()` (apogee-events), `queue.fake()` (apogee-queue),
-`mailer.fake()` and `notifications.fake()` (apogee-mail), and
+`mailer.fake()` (apogee-mail), `Notifications.fake()` (apogee-notifications), and
 `Storage.fake("s3")` (apogee-storage).
 
 ## Tests
