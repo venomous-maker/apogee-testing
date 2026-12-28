@@ -60,6 +60,14 @@ test "JSON bodies and validation errors" {
     let c = new TestClient(app())
     c.postJson("/api/posts", {"title": "Hello"}).assertCreated().assertJsonPath("data.title", "Hello").assertValid()
     c.postJson("/api/posts", new HashMap<string, any>()).assertInvalid(["title"])
+    // written out; a field without an error, or texts the other way round, fail
+    c.postJson("/api/posts", new HashMap<string, any>()).assertInvalid("title").assertInvalid().assertValid("body")
+    c.get("/").assertSeeInOrder("first", "second")
+    let failed = 0
+    try { c.postJson("/api/posts", new HashMap<string, any>()).assertInvalid("title", "body") } catch (e: Exception) { failed += 1 }
+    try { c.postJson("/api/posts", new HashMap<string, any>()).assertValid() } catch (e: Exception) { failed += 1 }
+    try { c.get("/").assertSeeInOrder("second", "first") } catch (e: Exception) { failed += 1 }
+    assertEq(failed, 3)
 }
 
 test "forms" {
