@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-29)
+
 Needs grav 1.24.0 or later.
 
 - `assertInvalid`, `assertValid` and `assertSeeInOrder` take their fields and texts
