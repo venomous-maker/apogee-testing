@@ -5,7 +5,7 @@
 //   client.get("/").assertOk().assertSee("Welcome")
 //   client.postJson("/api/posts", {"title": "Hi"}).assertCreated().assertJsonPath("data.title", "Hi")
 //   client.actingAs(user).get("/dashboard").assertOk()
-//   client.postJson("/api/posts", {}).assertInvalid(["title"])
+//   client.postJson("/api/posts", {}).assertInvalid("title")
 //
 // Cookies the app sets are sent back on later requests (a session survives
 // from one request to the next), and redirects can be followed. A failed
@@ -145,6 +145,8 @@ namespace apogee {
 
     // A response, with assertions that return it (so they chain).
     class TestResponse {
+        // (a variadic parameter is only lent: the texts in an array)
+        private static fn textList(...texts: string) -> Array<string> { let out = new Array<string>(); for (t in texts) { out.push(t); } return out; }
         public http: HttpResponse
         private parsed: JsonValue = null
         constructor(http: HttpResponse) { self.http = http; }
@@ -209,7 +211,8 @@ namespace apogee {
             if (Str.contains(self.body(), text)) { self.fail("expected the response not to contain '${text}'"); }
             return self;
         }
-        // Each of `texts`, in this order.
+        // Each of `texts` (written out, or an array), in this order.
+        fn assertSeeInOrder(...texts: string) -> TestResponse { return self.assertSeeInOrder(TestResponse.textList(...texts)); }
         fn assertSeeInOrder(texts: Array<string>) -> TestResponse {
             let rest = self.body();
             for (t in texts) {
@@ -290,6 +293,7 @@ namespace apogee {
         // ── validation ─────────────────────────────────────────────────────────
         // A 422 whose JSON "errors" names each field (all when `fields` is empty
         // only checks that there are errors).
+        fn assertInvalid(...fields: string) -> TestResponse { return self.assertInvalid(TestResponse.textList(...fields)); }
         fn assertInvalid(fields: Array<string> = new Array<string>()) -> TestResponse {
             self.assertUnprocessable();
             let errors = JsonText.at(self.json(), "errors");
@@ -300,6 +304,7 @@ namespace apogee {
             return self;
         }
         // No validation errors for `fields` (for any field when empty).
+        fn assertValid(...fields: string) -> TestResponse { return self.assertValid(TestResponse.textList(...fields)); }
         fn assertValid(fields: Array<string> = new Array<string>()) -> TestResponse {
             if (self.status != 422) { return self; }
             let errors = JsonText.at(self.json(), "errors");
