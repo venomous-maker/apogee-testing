@@ -6,6 +6,11 @@ compiler versions it builds with.
 
 ## Unreleased
 
+Needs grav 1.24.0 or later.
+
+- `assertInvalid`, `assertValid` and `assertSeeInOrder` take their fields and texts
+  written out: `assertInvalid("title", "body")`. Arrays still work.
+
 ## 0.1.2 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and

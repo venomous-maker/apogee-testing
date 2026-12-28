@@ -15,7 +15,7 @@ test "posts can be created" {
     client.actingAs(user).postJson("/api/posts", {"title": "Hi"})
         .assertCreated()
         .assertJsonPath("data.title", "Hi")
-    client.postJson("/api/posts", {}).assertInvalid(["title"])
+    client.postJson("/api/posts", {}).assertInvalid("title")
 }
 ```
 
@@ -41,10 +41,10 @@ body), so the test fails with it.
 | | |
 |---|---|
 | status | `assertStatus(code)`, `assertOk`, `assertCreated`, `assertAccepted`, `assertNoContent`, `assertBadRequest`, `assertUnauthorized`, `assertForbidden`, `assertNotFound`, `assertMethodNotAllowed`, `assertConflict`, `assertUnprocessable`, `assertTooManyRequests`, `assertSuccessful`, `assertServerError`, `assertRedirect(to)` |
-| body | `assertSee(text)`, `assertDontSee(text)`, `assertSeeInOrder(texts)` |
+| body | `assertSee(text)`, `assertDontSee(text)`, `assertSeeInOrder("first", "second")` |
 | headers, cookies | `assertHeader(name, value)`, `assertHeaderMissing`, `assertCookie(name, value)`, `assertCookieExpired` |
 | JSON | `assertJson(subset)`, `assertJsonPath("data.0.title", value)`, `assertJsonMissingPath`, `assertJsonCount(n, path)`, `assertExactJson(value)`; numbers compare by value |
-| validation | `assertInvalid(["title"])` (a 422 with `errors` for those fields), `assertValid(fields)` |
+| validation | `assertInvalid("title")` (a 422 with `errors` for those fields), `assertValid(...fields)`; each list can be an array too |
 | looking | `status`, `body()`, `header(name)`, `json()`, `jsonAt(path)`, `dump()` |
 
 ## Fakes in the other packages
